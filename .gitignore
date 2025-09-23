@@ -25,3 +25,8 @@ replay_pid*
 
 bin
 bin/** */
+target
+.idea
+.idea/** */
+PROJECT_DESCRIPTION.txt
+test-config.bat
