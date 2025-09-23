@@ -59,6 +59,7 @@
 
     <build>
         <plugins>
+            <!-- 使用maven-assembly-plugin生成包含依赖的可执行jar -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-assembly-plugin</artifactId>
@@ -71,9 +72,6 @@
                     <descriptorRefs>
                         <descriptorRef>jar-with-dependencies</descriptorRef>
                     </descriptorRefs>
-                    <!-- 配置输出文件名，使其替换默认jar -->
-                    <finalName>${project.artifactId}-${project.version}</finalName>
-                    <appendAssemblyId>false</appendAssemblyId>
                 </configuration>
                 <executions>
                     <execution>
@@ -85,16 +83,17 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- 禁用默认的jar插件，确保只生成一个jar文件 -->
+            <!-- 配置maven-jar-plugin生成主jar文件，与assembly jar并存 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>default-jar</id>
-                        <phase>none</phase>
-                    </execution>
-                </executions>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>com.novelreader.Main</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
             </plugin>
         </plugins>
     </build>
