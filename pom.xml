@@ -12,6 +12,8 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- 设置空的compilerVersion属性来覆盖可能从其他地方继承的值 -->
+        <maven.compiler.compilerVersion/>
     </properties>
 
     <dependencies>
@@ -83,10 +85,25 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- 配置maven-compiler-plugin，明确禁用已弃用的compilerVersion参数 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <source>${maven.compiler.source}</source>
+                    <target>${maven.compiler.target}</target>
+                    <encoding>${project.build.sourceEncoding}</encoding>
+                    <!-- 明确指定空的compilerVersion参数来覆盖可能从全局设置继承的值 -->
+                    <compilerVersion/>
+                </configuration>
+            </plugin>
+            
             <!-- 配置maven-jar-plugin生成主jar文件，与assembly jar并存 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.1</version>
                 <configuration>
                     <archive>
                         <manifest>
