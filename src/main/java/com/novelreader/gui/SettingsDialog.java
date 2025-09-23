@@ -1,6 +1,7 @@
 package com.novelreader.gui;
 
 import com.novelreader.config.AppConfig;
+import com.novelreader.Main;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -269,6 +270,8 @@ public class SettingsDialog extends JDialog {
             ThemeOption selectedTheme = (ThemeOption) themeComboBox.getSelectedItem();
             if (selectedTheme != null) {
                 appConfig.setUiDefaultTheme(selectedTheme.getId());
+                // 立即应用主题设置
+                Main.applyThemeSettings(selectedTheme.getId());
             }
             
             appConfig.setRememberLastPosition(rememberLastPositionCheckBox.isSelected());

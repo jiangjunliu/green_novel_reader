@@ -20,6 +20,7 @@ import java.awt.event.*;
 import java.io.File;
 import java.util.List;
 import javax.swing.Timer;
+import com.novelreader.Main;
 
 /**
  * 小说阅读器主界面
@@ -218,14 +219,23 @@ public class NovelReaderGUI extends JFrame {
         splitPane.setRightComponent(contentScrollPane);
         
         // 创建底部状态栏
+        JPanel bottomPanel = new JPanel(new BorderLayout());
         statusLabel = new JLabel("就绪");
         statusLabel.setBorder(new EmptyBorder(5, 5, 5, 5));
         statusLabel.setHorizontalAlignment(SwingConstants.LEFT);
         
+        // 创建主题切换按钮面板
+        JPanel themeButtonsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        themeButtonsPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
+        createThemeButtons(themeButtonsPanel);
+        
+        bottomPanel.add(statusLabel, BorderLayout.WEST);
+        bottomPanel.add(themeButtonsPanel, BorderLayout.EAST);
+        
         // 组装主面板
         mainPanel.add(topPanel, BorderLayout.NORTH);
         mainPanel.add(splitPane, BorderLayout.CENTER);
-        mainPanel.add(statusLabel, BorderLayout.SOUTH);
+        mainPanel.add(bottomPanel, BorderLayout.SOUTH);
         
         setContentPane(mainPanel);
         
@@ -380,6 +390,64 @@ public class NovelReaderGUI extends JFrame {
                 });
             }
         }).start();
+    }
+    
+    /**
+     * 创建主题切换按钮
+     */
+    private void createThemeButtons(JPanel panel) {
+        // 亮色主题按钮
+        JButton lightThemeButton = createThemeButton(Color.WHITE, "light");
+        lightThemeButton.setToolTipText("亮色主题");
+        panel.add(lightThemeButton);
+        
+        // 暗色主题按钮
+        JButton darkThemeButton = createThemeButton(Color.BLACK, "darknight");
+        darkThemeButton.setToolTipText("暗色主题");
+        panel.add(darkThemeButton);
+        
+        // 蓝色主题按钮
+        JButton blueThemeButton = createThemeButton(Color.DARK_GRAY, "dark");
+        blueThemeButton.setToolTipText("深蓝色主题");
+        panel.add(blueThemeButton);
+        
+        // 系统默认主题按钮
+        JButton systemThemeButton = createThemeButton(UIManager.getColor("Panel.background"), "system");
+        systemThemeButton.setToolTipText("系统默认主题");
+        panel.add(systemThemeButton);
+    }
+    
+    /**
+     * 创建单个主题按钮
+     */
+    private JButton createThemeButton(Color color, String themeId) {
+        JButton button = new JButton();
+        button.setPreferredSize(new Dimension(20, 20));
+        button.setMaximumSize(new Dimension(20, 20));
+        button.setMinimumSize(new Dimension(20, 20));
+        button.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        button.setOpaque(true);
+        button.setBackground(color);
+        button.setToolTipText(themeId);
+        
+        // 添加点击事件
+        button.addActionListener(e -> {
+            try {
+                // 更新配置
+                appConfig.setUiDefaultTheme(themeId);
+                appConfig.saveConfig();
+                
+                // 立即应用主题
+                Main.applyThemeSettings(themeId);
+                
+                // 重新设置当前按钮的颜色（因为主题可能会改变按钮的背景色）
+                SwingUtilities.invokeLater(() -> button.setBackground(color));
+            } catch (Exception ex) {
+                logger.error("切换主题失败: {}", ex.getMessage());
+            }
+        });
+        
+        return button;
     }
     
     /**

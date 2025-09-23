@@ -120,6 +120,14 @@ public class Main {
                     // 使用Windows经典主题
                     UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsClassicLookAndFeel");
                     break;
+                case "dark":
+                case "darkness":
+                case "darknight":
+                    // 暗色主题 - 设置LookAndFeel并修改颜色
+                    UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+                    setDarkThemeColors();
+                    break;
+                case "light":
                 default:
                     // 默认使用系统主题
                     UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
@@ -134,6 +142,41 @@ public class Main {
             }
             logger.warn("设置主题失败: {}", theme, e);
         }
+    }
+    
+    /**
+     * 设置暗色主题的颜色
+     */
+    private static void setDarkThemeColors() {
+        // 设置暗色主题的UI颜色
+        UIManager.put("Panel.background", new Color(40, 40, 40));
+        UIManager.put("Label.foreground", Color.WHITE);
+        UIManager.put("TextField.background", new Color(60, 60, 60));
+        UIManager.put("TextField.foreground", Color.WHITE);
+        UIManager.put("TextArea.background", new Color(60, 60, 60));
+        UIManager.put("TextArea.foreground", Color.WHITE);
+        UIManager.put("TextPane.background", new Color(60, 60, 60));
+        UIManager.put("TextPane.foreground", Color.WHITE);
+        UIManager.put("List.background", new Color(60, 60, 60));
+        UIManager.put("List.foreground", Color.WHITE);
+        UIManager.put("List.selectionBackground", new Color(100, 100, 100));
+        UIManager.put("ScrollBar.background", new Color(40, 40, 40));
+        UIManager.put("ScrollBar.thumb", new Color(80, 80, 80));
+        UIManager.put("Button.background", new Color(60, 60, 60));
+        UIManager.put("Button.foreground", Color.WHITE);
+        UIManager.put("ComboBox.background", new Color(60, 60, 60));
+        UIManager.put("ComboBox.foreground", Color.WHITE);
+        UIManager.put("ComboBox.selectionBackground", new Color(100, 100, 100));
+        UIManager.put("SplitPane.background", new Color(40, 40, 40));
+    }
+    
+    /**
+     * 静态方法，供其他类调用以应用主题
+     */
+    public static void applyThemeSettings(String theme) {
+        applyTheme(theme);
+        // 刷新所有窗口的UI
+        SwingUtilities.updateComponentTreeUI(JFrame.getFrames()[0]);
     }
     
     /**
