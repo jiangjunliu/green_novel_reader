@@ -238,17 +238,74 @@ public class Main {
      */
     private static void registerParsers() {
         try {
-            // 注册爪机书屋解析器
-            ParserFactory.getInstance().registerParser(new ZJSWParser());
+            // 自动扫描并注册所有实现了NovelParser接口的类
+            String packageName = "com.novelreader.core";
+            int registeredCount = registerNovelParsersFromPackage(packageName);
             
-            // 可以在这里注册更多的解析器
-            
-            logger.info("已注册{}个小说网站解析器", ParserFactory.getInstance().getRegisteredParsers().size());
+            logger.info("已注册{}个小说网站解析器", registeredCount);
         } catch (Exception e) {
             logger.error("注册解析器失败: {}", e.getMessage());
             JOptionPane.showMessageDialog(null, 
                     "注册小说解析器失败: " + e.getMessage(), 
                     "错误", JOptionPane.ERROR_MESSAGE);
         }
+    }
+    
+    /**
+     * 从指定包中扫描并注册所有实现了NovelParser接口的类
+     * @param packageName 要扫描的包名
+     * @return 成功注册的解析器数量
+     */
+    private static int registerNovelParsersFromPackage(String packageName) {
+        int count = 0;
+        try {
+            // 获取当前类加载器
+            ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+            
+            // 将包名转换为路径
+            String packagePath = packageName.replace('.', '/');
+            
+            // 获取包下的所有资源
+            java.net.URL url = classLoader.getResource(packagePath);
+            if (url == null) {
+                logger.warn("未找到包: {}", packageName);
+                return 0;
+            }
+            
+            // 获取文件系统中的目录
+            java.io.File directory = new java.io.File(url.toURI());
+            if (!directory.exists()) {
+                logger.warn("包目录不存在: {}", directory.getAbsolutePath());
+                return 0;
+            }
+            
+            // 遍历目录下的所有文件
+            for (java.io.File file : directory.listFiles()) {
+                if (file.isFile() && file.getName().endsWith(".class")) {
+                    // 获取类名
+                    String fileName = file.getName();
+                    String className = packageName + "." + fileName.substring(0, fileName.length() - 6);
+                    
+                    try {
+                        // 加载类
+                        Class<?> clazz = Class.forName(className);
+                        
+                        // 检查是否实现了NovelParser接口
+                        if (NovelParser.class.isAssignableFrom(clazz) && !clazz.isInterface() && !java.lang.reflect.Modifier.isAbstract(clazz.getModifiers())) {
+                            // 创建实例并注册
+                            NovelParser parser = (NovelParser) clazz.getDeclaredConstructor().newInstance();
+                            ParserFactory.getInstance().registerParser(parser);
+                            count++;
+                            logger.info("成功注册解析器: {}", clazz.getName());
+                        }
+                    } catch (Exception e) {
+                        logger.error("注册解析器失败: {}, 错误: {}", className, e.getMessage());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            logger.error("扫描包失败: {}, 错误: {}", packageName, e.getMessage());
+        }
+        return count;
     }
 }
