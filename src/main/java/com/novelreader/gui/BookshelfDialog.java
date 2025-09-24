@@ -32,7 +32,6 @@ public class BookshelfDialog extends JDialog {
     private JTextArea novelInfoTextArea;
     private JButton removeButton;
     private JButton downloadTxtButton;
-    private JButton downloadAppleButton;
     private JButton refreshButton;
     private JButton closeButton;
     private JButton cancelDownloadButton;
@@ -125,9 +124,7 @@ public class BookshelfDialog extends JDialog {
         downloadTxtButton.addActionListener(e -> downloadAsTxt());
         downloadTxtButton.setEnabled(false);
         
-        downloadAppleButton = new JButton("下载苹果格式");
-        downloadAppleButton.addActionListener(e -> downloadAsAppleText());
-        downloadAppleButton.setEnabled(false);
+
         
         cancelDownloadButton = new JButton("取消下载");
         cancelDownloadButton.addActionListener(e -> cancelCurrentDownload());
@@ -135,7 +132,6 @@ public class BookshelfDialog extends JDialog {
         
         actionPanel.add(removeButton);
         actionPanel.add(downloadTxtButton);
-        actionPanel.add(downloadAppleButton);
         actionPanel.add(cancelDownloadButton);
         
         // 下载进度面板
@@ -255,7 +251,6 @@ public class BookshelfDialog extends JDialog {
         boolean hasSelection = selectedNovel != null;
         removeButton.setEnabled(hasSelection);
         downloadTxtButton.setEnabled(hasSelection);
-        downloadAppleButton.setEnabled(hasSelection);
     }
     
     /**
@@ -414,87 +409,7 @@ public class BookshelfDialog extends JDialog {
         });
     }
     
-    /**
-     * 下载为苹果文本格式
-     */
-    private void downloadAsAppleText() {
-        if (selectedNovel == null) {
-            return;
-        }
-        
-        // 选择保存目录
-        String saveDir = selectSaveDirectory();
-        if (saveDir == null) {
-            return; // 用户取消选择
-        }
-        
-        // 让用户输入自定义文件名
-        String defaultFileName = selectedNovel.getTitle() + "_apple.txt";
-        String fileName = JOptionPane.showInputDialog(this, 
-                "请输入文件名：", 
-                "自定义文件名", 
-                JOptionPane.PLAIN_MESSAGE);
-        
-        // 如果用户取消或未输入文件名，则使用默认文件名
-        if (fileName == null) {
-            return; // 用户取消
-        }
-        if (fileName.trim().isEmpty()) {
-            fileName = defaultFileName;
-        } else if (!fileName.endsWith(".txt")) {
-            fileName += ".txt";
-        }
-        
-        // 构建完整的文件路径
-        String fullFilePath = saveDir + File.separator + fileName;
-        
-        showDownloadProgress();
-        currentDownloadNovelUrl = selectedNovel.getSourceUrl();
-        isDownloading.set(true);
-        downloadManager.downloadAsAppleText(selectedNovel, fullFilePath, new NovelDownloadManager.DownloadCallback() {
-            @Override
-            public void onProgress(int current, int total, int progress) {
-                SwingUtilities.invokeLater(() -> {
-                    downloadProgressBar.setValue(progress);
-                    downloadStatusLabel.setText(String.format("正在下载：%s (第%d章/共%d章)", 
-                            selectedNovel.getTitle(), current, total));
-                });
-            }
-            
-            @Override
-            public void onComplete(String filePath) {
-                SwingUtilities.invokeLater(() -> {
-                    hideDownloadProgress();
-                    // 只提供一个按钮来查看文件位置
-                    JOptionPane.showOptionDialog(BookshelfDialog.this, 
-                            "下载完成！文件保存至：" + filePath, 
-                            "下载完成", 
-                            JOptionPane.DEFAULT_OPTION, 
-                            JOptionPane.INFORMATION_MESSAGE, 
-                            null, 
-                            new String[]{"查看文件"}, 
-                            "查看文件");
-                    
-                    try {
-                        // 打开文件所在的文件夹
-                        File file = new File(filePath);
-                        Desktop.getDesktop().open(file.getParentFile());
-                    } catch (Exception e) {
-                        logger.error("打开文件夹失败: {}", e.getMessage());
-                    }
-                });
-            }
-            
-            @Override
-            public void onError(String errorMessage) {
-                SwingUtilities.invokeLater(() -> {
-                    hideDownloadProgress();
-                    JOptionPane.showMessageDialog(BookshelfDialog.this, 
-                            "下载失败: " + errorMessage, "错误", JOptionPane.ERROR_MESSAGE);
-                });
-            }
-        });
-    }
+
     
     /**
      * 显示下载进度
@@ -507,7 +422,6 @@ public class BookshelfDialog extends JDialog {
         // 禁用操作按钮
         removeButton.setEnabled(false);
         downloadTxtButton.setEnabled(false);
-        downloadAppleButton.setEnabled(false);
         refreshButton.setEnabled(false);
         closeButton.setEnabled(false);
         
