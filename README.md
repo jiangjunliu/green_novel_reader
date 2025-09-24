@@ -88,7 +88,9 @@ reader/
 
 要支持新的小说网站，只需：
 1. 创建一个实现`NovelParser`接口的新解析器类
-2. 在`Main.java`中的`registerParsers()`方法中注册新的解析器
+2. 将解析器类放在`com.novelreader.core`包下
+
+系统会自动扫描并注册所有实现`NovelParser`接口的类，无需手动注册。
 
 ## 注意事项
 
