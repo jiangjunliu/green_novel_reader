@@ -11,9 +11,8 @@ public class ParserFactory {
     private final List<NovelParser> parsers = new ArrayList<>();
     
     private ParserFactory() {
-        // 注册所有支持的解析器
-        parsers.add(new ZJSWParser());
-        // 后续可以在这里添加更多解析器
+        // 构造方法为空，解析器注册由Main类中的自动扫描机制完成
+        // 这样可以避免硬编码，支持自动发现所有NovelParser实现类
     }
     
     /**
